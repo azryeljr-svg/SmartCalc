@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kalkulator Neumorphic</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap");
+      :root {
+        --body-bg-color: #e0e5ec;
+        --bg-color: #e0e5ec;
+        --primary-font-color: rgba(144, 152, 168, 1);
+        --secondary-font-color: rgba(51, 64, 89, 1);
+        --soft-high-light: rgba(255, 255, 255, 0.43);
+        --dark-high-light: rgba(217, 210, 200, 0.51);
+      }
+
+      [data-theme="dark"] {
+        --bg-color: #131419;
+        --primary-font-color: #c7c7c7;
+        --secondary-font-color: #03a9f4;
+        --soft-high-light: rgba(255, 255, 255, 0.05);
+        --dark-high-light: rgba(0, 0, 0, 0.51);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg-color);
+        color: var(--primary-font-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        font-family: "Odibee Sans";
+        transition: background 0.3s ease;
+      }
+
+      .calculator {
+        background: var(--bg-color);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-areas:
+          "back back toggle toggle"
+          "display display display display"
+          "c signed percent divide"
+          "seven eight nine times"
+          "four five six minus"
+          "one two three plus"
+          "zero zero decimal equals";
+        grid-gap: clamp(10px, 3vw, 20px);
+        padding: 30px;
+        border-radius: 20px;
+        width: 95vw;
+        max-width: 400px;
+        box-shadow:
+          10px 10px 20px var(--dark-high-light),
+          -10px -10px 20px var(--soft-high-light);
+      }
+
+      .display {
+        grid-area: display;
+        width: 100%;
+        height: 70px;
+        line-height: 70px;
+        font-size: 36px;
+        padding: 0 15px;
+        color: var(--secondary-font-color);
+        box-shadow:
+          inset 6px 6px 10px var(--dark-high-light),
+          inset -6px -6px 10px var(--soft-high-light);
+        border-radius: 12px;
+        text-align: right;
+        overflow-x: auto;
+        white-space: nowrap;
+        margin-bottom: 10px;
+      }
+
+      .neumorphic {
+        background: var(--bg-color);
+        border: none;
+        color: var(--primary-font-color);
+        box-shadow:
+          6px 6px 12px var(--dark-high-light),
+          -6px -6px 12px var(--soft-high-light);
+        border-radius: 50%;
+        aspect-ratio: 1/1;
+        cursor: pointer;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        outline: none;
+      }
+
+      .neumorphic:active {
+        box-shadow:
+          inset 4px 4px 8px var(--dark-high-light),
+          inset -4px -4px 8px var(--soft-high-light);
+      }
+
+      .zero {
+        grid-area: zero;
+        aspect-ratio: auto;
+        border-radius: 30px;
+      }
+      .back-button {
+        grid-area: back;
+        aspect-ratio: auto;
+        border-radius: 10px;
+        font-size: 14px;
+        height: 40px;
+      }
+      .toggle {
+        grid-area: toggle;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      /* Area Assignments */
+      .c {
+        grid-area: c;
+      }
+      .signed {
+        grid-area: signed;
+      }
+      .percent {
+        grid-area: percent;
+      }
+      .divide {
+        grid-area: divide;
+      }
+      .seven {
+        grid-area: seven;
+      }
+      .eight {
+        grid-area: eight;
+      }
+      .nine {
+        grid-area: nine;
+      }
+      .times {
+        grid-area: times;
+      }
+      .four {
+        grid-area: four;
+      }
+      .five {
+        grid-area: five;
+      }
+      .six {
+        grid-area: six;
+      }
+      .minus {
+        grid-area: minus;
+      }
+      .one {
+        grid-area: one;
+      }
+      .two {
+        grid-area: two;
+      }
+      .three {
+        grid-area: three;
+      }
+      .plus {
+        grid-area: plus;
+      }
+      .decimal {
+        grid-area: decimal;
+      }
+      .equals {
+        grid-area: equals;
+      }
+
+      /* Switch */
+      .theme-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+      }
+      .theme-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 24px;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+      input:checked + .slider {
+        background-color: var(--secondary-font-color);
+      }
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="calculator" id="calc">
+      <!-- <button class="neumorphic back-button" id="back-btn">BACK</button> -->
+      <div class="toggle">
+        <label class="theme-switch">
+          <input id="checkbox" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="display" id="display"></div>
+
+      <button class="neumorphic c">C</button>
+      <button class="neumorphic signed">+/-</button>
+      <button class="neumorphic percent">%</button>
+      <button class="neumorphic divide">÷</button>
+      <button class="neumorphic seven">7</button>
+      <button class="neumorphic eight">8</button>
+      <button class="neumorphic nine">9</button>
+      <button class="neumorphic times">x</button>
+      <button class="neumorphic four">4</button>
+      <button class="neumorphic five">5</button>
+      <button class="neumorphic six">6</button>
+      <button class="neumorphic minus">-</button>
+      <button class="neumorphic one">1</button>
+      <button class="neumorphic two">2</button>
+      <button class="neumorphic three">3</button>
+      <button class="neumorphic plus">+</button>
+      <button class="neumorphic zero">0</button>
+      <button class="neumorphic decimal">.</button>
+      <button class="neumorphic equals">=</button>
+    </div>
+
+    <audio id="click-sound" src="click.mp3" preload="auto"></audio>
+
+    <script>
+      const display = document.getElementById("display");
+      const keys = document.querySelectorAll(".neumorphic:not(#back-btn)");
+      const operators = ["+", "-", "x", "÷"];
+      let decimalAdded = false;
+
+      keys.forEach((key) => {
+        key.onclick = function () {
+          const btnVal = this.innerText;
+          let inputVal = display.innerText;
+
+          // Sound Effect
+          const clickSound = document.getElementById("click-sound");
+          clickSound.currentTime = 0;
+          clickSound.play().catch(() => {});
+
+          if (btnVal === "C") {
+            display.innerText = "";
+            decimalAdded = false;
+          } else if (btnVal === "=") {
+            let equation = inputVal;
+            equation = equation.replace(/x/g, "*").replace(/÷/g, "/");
+            if (equation) {
+              try {
+                display.innerText = eval(equation);
+              } catch {
+                display.innerText = "Error";
+              }
+            }
+            decimalAdded = false;
+          } else if (operators.includes(btnVal)) {
+            const lastChar = inputVal[inputVal.length - 1];
+            if (inputVal !== "" && !operators.includes(lastChar)) {
+              display.innerText += btnVal;
+            } else if (inputVal === "" && btnVal === "-") {
+              display.innerText += btnVal;
+            } else if (operators.includes(lastChar) && inputVal.length > 1) {
+              display.innerText = inputVal.replace(/.$/, btnVal);
+            }
+            decimalAdded = false;
+          } else if (btnVal === ".") {
+            if (!decimalAdded) {
+              display.innerText += btnVal;
+              decimalAdded = true;
+            }
+          } else if (btnVal === "+/-") {
+            if (inputVal !== "") {
+              // Regex ini mencari angka terakhir dalam string, 
+              // termasuk jika angka tersebut sudah memiliki tanda minus di depannya.
+              // Contoh: "5+10" -> grup matches akan mengambil "10"
+              // Contoh: "5+-10" -> grup matches akan mengambil "-10"
+              const lastNumberMatch = inputVal.match(/-?\d+\.?\d*$/);
+
+              if (lastNumberMatch) {
+                const lastNumber = lastNumberMatch[0]; // Angka terakhir yang ditemukan
+                const startIndex = lastNumberMatch.index; // Posisi awal angka tersebut
+                
+                let toggledNumber;
+                if (lastNumber.startsWith("-")) {
+                  // Jika sudah negatif, hapus tanda minusnya (jadi positif)
+                  toggledNumber = lastNumber.substring(1);
+                } else {
+                  // Jika positif, tambahkan tanda minus (jadi negatif)
+                  toggledNumber = "-" + lastNumber;
+                }
+
+                // Susun ulang display: bagian awal + angka yang sudah di-toggle
+                display.innerText = inputVal.substring(0, startIndex) + toggledNumber;
+              }
+            }
+          } else if (btnVal === "%") {
+            if (inputVal !== "") {
+              try {
+                display.innerText =
+                  eval(inputVal.replace(/x/g, "*").replace(/÷/g, "/")) / 100;
+              } catch {
+                display.innerText = "Error";
+              }
+            }
+          } else {
+            display.innerText += btnVal;
+          }
+        };
+      });
+
+      // Dark Mode Toggle
+      const toggleSwitch = document.getElementById("checkbox");
+      toggleSwitch.addEventListener("change", (e) => {
+        document.documentElement.setAttribute(
+          "data-theme",
+          e.target.checked ? "dark" : "light",
+        );
+      });
+
+      // Back Button for App Inventor
+      document.getElementById("back-btn").onclick = function () {
+        if (window.AppInventor) {
+          window.AppInventor.setWebViewString("back_to_screen1");
+        } else {
+          alert("Fungsi Back hanya untuk App Inventor");
+        }
+      };
+    </script>
+  </body>
+</html>
